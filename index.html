@@ -1,0 +1,1289 @@
+<title>Sinuswerkstatt</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+
+<style>
+  /* ---------------------------------------------------------- Tokens: hell */
+  :root {
+    --paper:      #f4f7fa;
+    --panel:      #ffffff;
+    --panel-2:    #eef3f8;
+    --ink:        #16242f;
+    --ink-2:      #4a5c6a;
+    --ink-3:      #7b8b98;
+    --rule:       #d2dde6;
+    --rule-2:     #e6edf3;
+    --curve:      #1f4e79;
+    --curve-soft: #9fb6cb;
+    --mark:       #b3261e;
+    --accent:     #d97706;
+    --rest:       #2e7d32;
+    --focus:      #1f4e79;
+    --grid:       #dfe7ee;
+    --grid-fine:  #edf2f6;
+    --shadow:     0 1px 2px rgba(22,36,47,.06), 0 8px 24px -12px rgba(22,36,47,.18);
+    --r:          10px;
+  }
+  /* ------------------------------------------------- Tokens: dunkel (System) */
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper:      #0d151c;
+      --panel:      #16222c;
+      --panel-2:    #1d2c38;
+      --ink:        #e6eef4;
+      --ink-2:      #a7bac8;
+      --ink-3:      #7d92a1;
+      --rule:       #2c3f4e;
+      --rule-2:     #223341;
+      --curve:      #6aa9dd;
+      --curve-soft: #3c556b;
+      --mark:       #f0796b;
+      --accent:     #f0a83c;
+      --rest:       #6cc472;
+      --focus:      #6aa9dd;
+      --grid:       #243745;
+      --grid-fine:  #1b2a36;
+      --shadow:     0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.6);
+    }
+  }
+  /* --------------------------------------------- Tokens: dunkel (Umschalter) */
+  :root[data-theme="dark"] {
+    --paper:      #0d151c;
+    --panel:      #16222c;
+    --panel-2:    #1d2c38;
+    --ink:        #e6eef4;
+    --ink-2:      #a7bac8;
+    --ink-3:      #7d92a1;
+    --rule:       #2c3f4e;
+    --rule-2:     #223341;
+    --curve:      #6aa9dd;
+    --curve-soft: #3c556b;
+    --mark:       #f0796b;
+    --accent:     #f0a83c;
+    --rest:       #6cc472;
+    --focus:      #6aa9dd;
+    --grid:       #243745;
+    --grid-fine:  #1b2a36;
+    --shadow:     0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.6);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 18px 64px; }
+
+  /* ------------------------------------------------------------------ Kopf */
+  header {
+    padding: 34px 0 20px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .eyebrow {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: .74rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin: 0 0 6px;
+  }
+  h1 {
+    font-family: "IBM Plex Sans Condensed", "IBM Plex Sans", sans-serif;
+    font-weight: 700;
+    font-size: clamp(1.9rem, 5vw, 2.7rem);
+    letter-spacing: -.015em;
+    line-height: 1.08;
+    margin: 0 0 10px;
+    text-wrap: balance;
+  }
+  header p { margin: 0; color: var(--ink-2); max-width: 62ch; }
+
+  /* ------------------------------------------------------------------ Tabs */
+  nav {
+    position: sticky; top: 0; z-index: 20;
+    background: var(--paper);
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 26px;
+  }
+  .tabs {
+    display: flex; gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 8px 0;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex: 0 0 auto;
+    display: flex; align-items: baseline; gap: 8px;
+    padding: 9px 15px;
+    border: 1px solid transparent;
+    border-radius: var(--r);
+    background: none;
+    color: var(--ink-2);
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .tab .num {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .78rem;
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+  .tab:hover { background: var(--panel-2); color: var(--ink); }
+  .tab[aria-selected="true"] {
+    background: var(--panel);
+    border-color: var(--rule);
+    color: var(--ink);
+    box-shadow: var(--shadow);
+  }
+  .tab[aria-selected="true"] .num { color: var(--curve); }
+  .tab:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+    outline: 2px solid var(--focus); outline-offset: 2px;
+  }
+
+  /* ---------------------------------------------------------------- Panels */
+  .panel { display: none; }
+  .panel.on { display: block; animation: fade .18s ease-out; }
+  @keyframes fade { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .panel.on { animation: none; }
+    * { transition: none !important; }
+  }
+
+  .panel > h2 {
+    font-family: "IBM Plex Sans Condensed", sans-serif;
+    font-size: 1.5rem; font-weight: 700; letter-spacing: -.01em;
+    margin: 0 0 4px;
+  }
+  .lead { color: var(--ink-2); margin: 0 0 18px; max-width: 66ch; }
+
+  /* ------------------------------------------------------------ Auftrag */
+  .auftrag {
+    background: var(--panel);
+    border: 1px solid var(--rule);
+    border-left: 4px solid var(--rest);
+    border-radius: var(--r);
+    padding: 14px 18px;
+    margin: 0 0 20px;
+  }
+  .auftrag h3 {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .74rem; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--rest); margin: 0 0 8px; font-weight: 600;
+  }
+  .auftrag ol { margin: 0; padding-left: 1.25em; }
+  .auftrag li { margin-bottom: 5px; color: var(--ink-2); }
+  .auftrag li:last-child { margin-bottom: 0; }
+
+  /* -------------------------------------------------------------- Instrument */
+  .instrument {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 268px;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 860px) {
+    .instrument { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  .stage {
+    background: var(--panel);
+    border: 1px solid var(--rule);
+    border-radius: var(--r);
+    box-shadow: var(--shadow);
+    padding: 12px;
+    display: grid;
+    gap: 10px;
+  }
+  .stage.two { grid-template-columns: 300px minmax(0, 1fr); }
+  @media (max-width: 700px) { .stage.two { grid-template-columns: minmax(0, 1fr); } }
+
+  .cv { width: 100%; display: block; touch-action: manipulation; }
+  .cv-label {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .7rem; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--ink-3); margin: 0 0 4px; padding-left: 2px;
+  }
+
+  .rail {
+    background: var(--panel);
+    border: 1px solid var(--rule);
+    border-radius: var(--r);
+    box-shadow: var(--shadow);
+    padding: 16px;
+    display: grid;
+    gap: 14px;
+  }
+  .rail h3 {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .7rem; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--ink-3); margin: 0; font-weight: 600;
+  }
+
+  .ctl { display: grid; gap: 5px; }
+  .ctl .top {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+  }
+  .ctl label { font-weight: 500; font-size: .93rem; }
+  .ctl .val {
+    font-family: "IBM Plex Mono", monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: .9rem; font-weight: 500;
+    color: var(--curve);
+  }
+  .ctl.locked { opacity: .38; }
+
+  input[type="range"] {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; height: 22px; background: none; margin: 0; cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 4px; border-radius: 2px; background: var(--rule);
+  }
+  input[type="range"]::-moz-range-track {
+    height: 4px; border-radius: 2px; background: var(--rule);
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 20px; height: 20px; margin-top: -8px;
+    border-radius: 50%; background: var(--curve);
+    border: 3px solid var(--panel);
+    box-shadow: 0 0 0 1px var(--rule);
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 20px; height: 20px; border-radius: 50%;
+    background: var(--curve); border: 3px solid var(--panel);
+    box-shadow: 0 0 0 1px var(--rule);
+  }
+  input[type="range"]:disabled::-webkit-slider-thumb { background: var(--ink-3); }
+  input[type="range"]:disabled::-moz-range-thumb { background: var(--ink-3); }
+
+  .btnrow { display: flex; flex-wrap: wrap; gap: 8px; }
+  button.b {
+    font: inherit; font-size: .88rem; font-weight: 500;
+    padding: 7px 13px;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    background: var(--panel-2);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  button.b:hover { border-color: var(--curve); color: var(--curve); }
+  button.b.primary { background: var(--curve); border-color: var(--curve); color: var(--panel); }
+  button.b.primary:hover { filter: brightness(1.1); color: var(--panel); }
+
+  .checks { display: grid; gap: 7px; }
+  .checks label {
+    display: flex; align-items: center; gap: 9px;
+    font-size: .9rem; color: var(--ink-2); cursor: pointer;
+  }
+  .checks input { width: 17px; height: 17px; accent-color: var(--curve); cursor: pointer; }
+
+  .radios { display: flex; flex-wrap: wrap; gap: 6px; }
+  .radios label {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .84rem;
+    padding: 5px 11px; border: 1px solid var(--rule); border-radius: 7px;
+    cursor: pointer; color: var(--ink-2);
+  }
+  .radios input { position: absolute; opacity: 0; pointer-events: none; }
+  .radios input:checked + span { color: var(--panel); }
+  .radios label:has(input:checked) { background: var(--curve); border-color: var(--curve); color: var(--panel); }
+  .radios label:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+  /* -------------------------------------------------------------- Ablesefeld */
+  .readout {
+    border-top: 1px solid var(--rule-2);
+    padding-top: 12px;
+    display: grid; gap: 6px;
+  }
+  .ro {
+    display: flex; justify-content: space-between; gap: 12px;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .88rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .ro .k { color: var(--ink-3); }
+  .ro .v { font-weight: 500; }
+  .ro.hi .v { color: var(--mark); }
+
+  .term {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 1rem; font-weight: 500;
+    background: var(--panel-2);
+    border: 1px solid var(--rule-2);
+    border-radius: 8px;
+    padding: 10px 12px;
+    text-align: center;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  .hint {
+    font-size: .84rem; color: var(--ink-3); margin: 0;
+  }
+
+  footer {
+    margin-top: 46px; padding-top: 18px;
+    border-top: 1px solid var(--rule);
+    color: var(--ink-3); font-size: .86rem;
+    display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between;
+  }
+  .theme-toggle {
+    font: inherit; font-size: .84rem;
+    background: none; border: 1px solid var(--rule); border-radius: 7px;
+    padding: 4px 10px; color: var(--ink-3); cursor: pointer;
+  }
+  .theme-toggle:hover { color: var(--ink); border-color: var(--ink-3); }
+</style>
+
+<div class="wrap">
+
+<header>
+  <p class="eyebrow">Mathematik 10 G · Kapitel 1</p>
+  <h1>Sinuswerkstatt</h1>
+  <p>Vier Werkzeuge zur allgemeinen Sinusfunktion. Jedes gehört zu einer Erkundung im Arbeitsheft — die Nummer oben rechts im violetten Kasten sagt dir, welches du brauchst.</p>
+</header>
+
+<nav>
+  <div class="tabs" role="tablist" aria-label="Werkzeuge">
+    <button class="tab" role="tab" aria-selected="true"  aria-controls="w1" id="t1"><span class="num">01</span> Riesenrad</button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="w2" id="t2"><span class="num">02</span> Sinusuhr</button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="w3" id="t3"><span class="num">03</span> Parameterspiel</button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="w4" id="t4"><span class="num">04</span> Messwerte anpassen</button>
+  </div>
+</nav>
+
+<main>
+
+<!-- ====================================================== 1 RIESENRAD ==== -->
+<section class="panel on" id="w1" role="tabpanel" aria-labelledby="t1">
+  <h2>Werkzeug 1 · Das Riesenrad</h2>
+  <p class="lead">Ein Riesenrad mit 60 m Durchmesser; die Nabe liegt 35 m hoch. Eine volle Umdrehung dauert 8 Minuten. Du steigst am tiefsten Punkt ein.</p>
+
+  <div class="auftrag">
+    <h3>Arbeitsauftrag</h3>
+    <ol>
+      <li>Ziehe den Regler für die Zeit langsam von 0 bis 16 Minuten.</li>
+      <li>Beobachte gleichzeitig die Gondel am Rad und den Punkt im rechten Diagramm.</li>
+      <li>Schalte die Spur ein und beschreibe die entstehende Kurve mit eigenen Worten.</li>
+      <li>Nach wie vielen Minuten bist du zum ersten Mal wieder genau auf Nabenhöhe?</li>
+    </ol>
+  </div>
+
+  <div class="instrument">
+    <div class="stage two">
+      <div>
+        <p class="cv-label">Rad</p>
+        <canvas class="cv" id="c1a" aria-label="Riesenrad mit Gondel"></canvas>
+      </div>
+      <div>
+        <p class="cv-label">Höhe über der Zeit</p>
+        <canvas class="cv" id="c1b" aria-label="Diagramm Höhe über Zeit"></canvas>
+      </div>
+    </div>
+
+    <div class="rail">
+      <h3>Steuerung</h3>
+      <div class="ctl">
+        <div class="top"><label for="s1t">Zeit t</label><span class="val" id="v1t">0,00 min</span></div>
+        <input type="range" id="s1t" min="0" max="16" step="0.02" value="0">
+      </div>
+      <div class="btnrow">
+        <button class="b primary" id="b1play">Start</button>
+        <button class="b" id="b1clear">Spur löschen</button>
+      </div>
+      <div class="checks">
+        <label><input type="checkbox" id="k1line" checked> Höhenlinie zeigen</label>
+        <label><input type="checkbox" id="k1trace" checked> Spur zeichnen</label>
+        <label><input type="checkbox" id="k1curve"> Fertige Kurve einblenden</label>
+        <label><input type="checkbox" id="k1nabe"> Nabenhöhe und Radius zeigen</label>
+      </div>
+      <div class="readout">
+        <div class="ro"><span class="k">Höhe h(t)</span><span class="v" id="r1h">5,0 m</span></div>
+        <div class="ro"><span class="k">Drehwinkel</span><span class="v" id="r1a">0°</span></div>
+        <div class="ro"><span class="k">Umlaufdauer</span><span class="v">8 min</span></div>
+      </div>
+      <p class="hint">Tiefster Punkt 5 m, höchster Punkt 65 m.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================= 2 SINUSUHR ==== -->
+<section class="panel" id="w2" role="tabpanel" aria-labelledby="t2">
+  <h2>Werkzeug 2 · Die Sinusuhr</h2>
+  <p class="lead">Der Punkt P wandert auf dem Einheitskreis. Seine y-Koordinate wird rechts über dem Winkel abgetragen — so entsteht die Sinuskurve.</p>
+
+  <div class="auftrag">
+    <h3>Arbeitsauftrag</h3>
+    <ol>
+      <li>Drehe P langsam gegen den Uhrzeigersinn. Achte darauf, was mit der y-Koordinate passiert.</li>
+      <li>Schalte die Spur ein und lasse P mehrmals herumlaufen.</li>
+      <li>Bei welchen Winkeln ist die y-Koordinate null? Wo ist sie am größten?</li>
+      <li>Schalte danach auf die x-Koordinate um. Was ändert sich an der Kurve?</li>
+    </ol>
+  </div>
+
+  <div class="instrument">
+    <div class="stage two">
+      <div>
+        <p class="cv-label">Einheitskreis</p>
+        <canvas class="cv" id="c2a" aria-label="Einheitskreis mit Punkt P"></canvas>
+      </div>
+      <div>
+        <p class="cv-label" id="l2b">y-Koordinate über dem Winkel</p>
+        <canvas class="cv" id="c2b" aria-label="Entstehende Kurve"></canvas>
+      </div>
+    </div>
+
+    <div class="rail">
+      <h3>Steuerung</h3>
+      <div class="ctl">
+        <div class="top"><label for="s2a">Winkel</label><span class="val" id="v2a">0°</span></div>
+        <input type="range" id="s2a" min="-360" max="720" step="1" value="0">
+      </div>
+      <div class="btnrow">
+        <button class="b primary" id="b2play">Start</button>
+        <button class="b" id="b2clear">Spur löschen</button>
+      </div>
+      <div class="radios" role="group" aria-label="Achsenbeschriftung">
+        <label><input type="radio" name="m2" value="deg" checked><span>Gradmaß</span></label>
+        <label><input type="radio" name="m2" value="rad"><span>Bogenmaß</span></label>
+      </div>
+      <div class="radios" role="group" aria-label="Koordinate">
+        <label><input type="radio" name="f2" value="sin" checked><span>y = sin</span></label>
+        <label><input type="radio" name="f2" value="cos"><span>x = cos</span></label>
+      </div>
+      <div class="checks">
+        <label><input type="checkbox" id="k2seg" checked> Koordinate hervorheben</label>
+        <label><input type="checkbox" id="k2trace" checked> Spur zeichnen</label>
+        <label><input type="checkbox" id="k2curve"> Fertige Kurve einblenden</label>
+      </div>
+      <div class="readout">
+        <div class="ro"><span class="k">Gradmaß</span><span class="v" id="r2d">0°</span></div>
+        <div class="ro"><span class="k">Bogenmaß</span><span class="v" id="r2r">0</span></div>
+        <div class="ro hi"><span class="k" id="r2fk">sin</span><span class="v" id="r2f">0,000</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================= 3 PARAMETERSPIEL ==== -->
+<section class="panel" id="w3" role="tabpanel" aria-labelledby="t3">
+  <h2>Werkzeug 3 · Das Parameterspiel</h2>
+  <p class="lead">Hier untersuchst du, was die vier Parameter mit der Sinuskurve machen. Verändere immer nur einen — der Umschalter unten sperrt die anderen drei.</p>
+
+  <div class="auftrag">
+    <h3>Arbeitsauftrag</h3>
+    <ol>
+      <li>Wähle unter „Nur ein Parameter“ zuerst <strong>a</strong> und beschreibe, was sich ändert und was gleich bleibt.</li>
+      <li>Mache dasselbe für <strong>d</strong>, dann für <strong>x₀</strong> und zuletzt für <strong>b</strong>.</li>
+      <li>Suche für b eine Formel, mit der man die Periode berechnen kann. Prüfe sie an mindestens drei Werten.</li>
+      <li>Schalte am Ende die RAPS-Hilfen ein und ordne jedem Buchstaben den passenden Parameter zu.</li>
+    </ol>
+  </div>
+
+  <div class="instrument">
+    <div class="stage">
+      <canvas class="cv" id="c3" aria-label="Graph der allgemeinen Sinusfunktion"></canvas>
+      <div class="term" id="t3term">f(x) = 1 · sin( 1 · ( x − 0 ) ) + 0</div>
+    </div>
+
+    <div class="rail">
+      <h3>Nur ein Parameter</h3>
+      <div class="radios" role="group" aria-label="Freigegebener Parameter">
+        <label><input type="radio" name="lock" value="a"><span>a</span></label>
+        <label><input type="radio" name="lock" value="b"><span>b</span></label>
+        <label><input type="radio" name="lock" value="x0"><span>x₀</span></label>
+        <label><input type="radio" name="lock" value="d"><span>d</span></label>
+        <label><input type="radio" name="lock" value="all" checked><span>alle</span></label>
+      </div>
+
+      <div class="ctl" id="ctl-a">
+        <div class="top"><label for="s3a">a — Amplitude</label><span class="val" id="v3a">1</span></div>
+        <input type="range" id="s3a" min="-30" max="30" step="1" value="10">
+      </div>
+      <div class="ctl" id="ctl-b">
+        <div class="top"><label for="s3b">b — steuert die Periode</label><span class="val" id="v3b">1</span></div>
+        <input type="range" id="s3b" min="1" max="16" step="1" value="4">
+      </div>
+      <div class="ctl" id="ctl-x0">
+        <div class="top"><label for="s3x">x₀ — Startpunkt</label><span class="val" id="v3x">0</span></div>
+        <input type="range" id="s3x" min="-12" max="12" step="1" value="0">
+      </div>
+      <div class="ctl" id="ctl-d">
+        <div class="top"><label for="s3d">d — Ruhelage</label><span class="val" id="v3d">0</span></div>
+        <input type="range" id="s3d" min="-6" max="6" step="1" value="0">
+      </div>
+
+      <div class="btnrow">
+        <button class="b primary" id="b3reset">Zurücksetzen</button>
+      </div>
+
+      <div class="checks">
+        <label><input type="checkbox" id="k3base" checked> Sinuskurve zum Vergleich</label>
+        <label><input type="checkbox" id="k3rest"> R — Ruhelage zeigen</label>
+        <label><input type="checkbox" id="k3amp"> A — Amplitude zeigen</label>
+        <label><input type="checkbox" id="k3per"> P — Periode zeigen</label>
+        <label><input type="checkbox" id="k3start"> S — Startpunkt zeigen</label>
+      </div>
+
+      <div class="readout">
+        <div class="ro"><span class="k">Amplitude |a|</span><span class="v" id="r3a">1</span></div>
+        <div class="ro"><span class="k">Periode p</span><span class="v" id="r3p">2π</span></div>
+        <div class="ro"><span class="k">Ruhelage</span><span class="v" id="r3d">y = 0</span></div>
+        <div class="ro"><span class="k">Wertemenge</span><span class="v" id="r3w">[−1; 1]</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================= 4 MESSWERTE ======== -->
+<section class="panel" id="w4" role="tabpanel" aria-labelledby="t4">
+  <h2>Werkzeug 4 · Messwerte anpassen</h2>
+  <p class="lead">Die Punkte sind echte Messwerte. Stelle die vier Parameter so ein, dass die Kurve möglichst gut durch die Punkte läuft.</p>
+
+  <div class="auftrag">
+    <h3>Arbeitsauftrag</h3>
+    <ol>
+      <li>Lies zuerst den größten und den kleinsten Wert ab und bestimme daraus d und a im Kopf.</li>
+      <li>Stelle die Regler auf deine gerechneten Werte ein. Passt die Kurve schon ungefähr?</li>
+      <li>Verbessere mit x₀, bis die Kurve sitzt. Die mittlere Abweichung sagt dir, wie gut du bist.</li>
+      <li>Wo passt das Modell gut, wo weniger gut? Woran könnte das liegen?</li>
+    </ol>
+  </div>
+
+  <div class="instrument">
+    <div class="stage">
+      <canvas class="cv" id="c4" aria-label="Messwerte mit angepasster Sinuskurve"></canvas>
+      <div class="term" id="t4term">f(x) = 1 · sin( 0,52 · ( x − 0 ) ) + 12</div>
+    </div>
+
+    <div class="rail">
+      <h3>Datensatz</h3>
+      <div class="radios" role="group" aria-label="Datensatz">
+        <label><input type="radio" name="ds" value="tag" checked><span>Tageslicht</span></label>
+        <label><input type="radio" name="ds" value="tide"><span>Gezeiten</span></label>
+        <label><input type="radio" name="ds" value="temp"><span>Seewasser</span></label>
+      </div>
+
+      <div class="ctl">
+        <div class="top"><label for="s4a">a — Amplitude</label><span class="val" id="v4a">1,0</span></div>
+        <input type="range" id="s4a" min="0" max="120" step="1" value="10">
+      </div>
+      <div class="ctl">
+        <div class="top"><label for="s4b">b — steuert die Periode</label><span class="val" id="v4b">0,52</span></div>
+        <input type="range" id="s4b" min="1" max="40" step="1" value="12">
+      </div>
+      <div class="ctl">
+        <div class="top"><label for="s4x">x₀ — Startpunkt</label><span class="val" id="v4x">0,0</span></div>
+        <input type="range" id="s4x" min="0" max="120" step="1" value="0">
+      </div>
+      <div class="ctl">
+        <div class="top"><label for="s4d">d — Ruhelage</label><span class="val" id="v4d">12,0</span></div>
+        <input type="range" id="s4d" min="0" max="200" step="1" value="120">
+      </div>
+
+      <div class="btnrow">
+        <button class="b" id="b4show">Beste Anpassung zeigen</button>
+      </div>
+
+      <div class="readout">
+        <div class="ro hi"><span class="k">Mittlere Abweichung</span><span class="v" id="r4e">—</span></div>
+        <div class="ro"><span class="k">Periode p = 2π : b</span><span class="v" id="r4p">—</span></div>
+        <div class="ro"><span class="k">Größter Wert</span><span class="v" id="r4max">—</span></div>
+        <div class="ro"><span class="k">Kleinster Wert</span><span class="v" id="r4min">—</span></div>
+      </div>
+      <p class="hint" id="h4">Tageslichtdauer in Luxemburg, Monatsmitte, in Stunden.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <span>Sinuswerkstatt · Mathematik 10 G · Schuljahr 2026/27</span>
+  <button class="theme-toggle" id="themeBtn">Dunkel / Hell</button>
+</footer>
+
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var TAU = Math.PI * 2;
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function css(name) {
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+  function nf(x, n) {
+    return x.toFixed(n).replace(".", ",");
+  }
+
+  /* --------------------------------------------------- Zeichenfläche ---- */
+  function Plot(id, cssH) {
+    this.cv = document.getElementById(id);
+    this.ctx = this.cv.getContext("2d");
+    this.cssH = cssH;                 /* feste Anzeigehoehe in CSS-Pixeln */
+    this.cv.style.height = cssH + "px";
+    this.w = 0; this.h = cssH;
+    this.pad = { l: 42, r: 14, t: 14, b: 30 };
+    this.xmin = 0; this.xmax = 1; this.ymin = 0; this.ymax = 1;
+  }
+  Plot.prototype.fit = function () {
+    var r = this.cv.getBoundingClientRect();
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.w = Math.max(60, Math.round(r.width || this.cv.parentNode.clientWidth || 300));
+    this.h = this.cssH;
+    this.cv.style.height = this.h + "px";
+    this.cv.width = Math.round(this.w * dpr);
+    this.cv.height = Math.round(this.h * dpr);
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+  /* haelt das Seitenverhaeltnis: y-Bereich fest, x-Bereich um xc herum passend */
+  Plot.prototype.rangeAspect = function (xc, ymin, ymax) {
+    var span = (ymax - ymin) * (this.w - this.pad.l - this.pad.r) /
+               Math.max(1, (this.h - this.pad.t - this.pad.b));
+    this.range(xc - span / 2, xc + span / 2, ymin, ymax);
+  };
+  Plot.prototype.range = function (xmin, xmax, ymin, ymax) {
+    this.xmin = xmin; this.xmax = xmax; this.ymin = ymin; this.ymax = ymax;
+  };
+  Plot.prototype.X = function (x) {
+    var p = this.pad;
+    return p.l + (x - this.xmin) / (this.xmax - this.xmin) * (this.w - p.l - p.r);
+  };
+  Plot.prototype.Y = function (y) {
+    var p = this.pad;
+    return this.h - p.b - (y - this.ymin) / (this.ymax - this.ymin) * (this.h - p.t - p.b);
+  };
+  Plot.prototype.clear = function () {
+    this.ctx.clearRect(0, 0, this.w, this.h);
+  };
+  Plot.prototype.line = function (pts, color, width, dash) {
+    var c = this.ctx, i;
+    c.save();
+    c.strokeStyle = color; c.lineWidth = width || 2;
+    c.lineJoin = "round"; c.lineCap = "round";
+    if (dash) c.setLineDash(dash);
+    c.beginPath();
+    for (i = 0; i < pts.length; i++) {
+      if (i === 0) c.moveTo(pts[i][0], pts[i][1]); else c.lineTo(pts[i][0], pts[i][1]);
+    }
+    c.stroke(); c.restore();
+  };
+  Plot.prototype.fn = function (f, color, width, dash) {
+    var pts = [], N = 420, i, x;
+    for (i = 0; i <= N; i++) {
+      x = this.xmin + (this.xmax - this.xmin) * i / N;
+      pts.push([this.X(x), this.Y(f(x))]);
+    }
+    this.line(pts, color, width, dash);
+  };
+  Plot.prototype.dot = function (x, y, color, r) {
+    var c = this.ctx;
+    c.save(); c.fillStyle = color;
+    c.beginPath(); c.arc(this.X(x), this.Y(y), r || 4.5, 0, TAU); c.fill();
+    c.restore();
+  };
+  Plot.prototype.seg = function (x1, y1, x2, y2, color, width, dash) {
+    this.line([[this.X(x1), this.Y(y1)], [this.X(x2), this.Y(y2)]], color, width, dash);
+  };
+  Plot.prototype.text = function (s, x, y, color, align, base, size, mono) {
+    var c = this.ctx;
+    c.save();
+    c.fillStyle = color;
+    c.font = (size || 11) + "px " + (mono === false
+      ? '"IBM Plex Sans", sans-serif' : '"IBM Plex Mono", monospace');
+    c.textAlign = align || "center";
+    c.textBaseline = base || "top";
+    c.fillText(s, x, y);
+    c.restore();
+  };
+  /* Achsenkreuz mit Gitter; xt/yt = Arrays [wert, beschriftung] */
+  Plot.prototype.axes = function (xt, yt, opts) {
+    opts = opts || {};
+    var c = this.ctx, i, X, Y;
+    var gridC = css("--grid"), fineC = css("--grid-fine"),
+        axC = css("--ink-2"), txC = css("--ink-3");
+    c.save();
+    if (opts.fine) {
+      for (i = 0; i < opts.fine.length; i++) {
+        X = this.X(opts.fine[i]);
+        this.line([[X, this.Y(this.ymax)], [X, this.Y(this.ymin)]], fineC, 1);
+      }
+    }
+    if (opts.fineY) {
+      for (i = 0; i < opts.fineY.length; i++) {
+        Y = this.Y(opts.fineY[i]);
+        this.line([[this.X(this.xmin), Y], [this.X(this.xmax), Y]], fineC, 1);
+      }
+    }
+    for (i = 0; i < xt.length; i++) {
+      X = this.X(xt[i][0]);
+      this.line([[X, this.Y(this.ymax)], [X, this.Y(this.ymin)]], gridC, 1);
+    }
+    for (i = 0; i < yt.length; i++) {
+      Y = this.Y(yt[i][0]);
+      this.line([[this.X(this.xmin), Y], [this.X(this.xmax), Y]], gridC, 1);
+    }
+    var y0 = Math.min(Math.max(0, this.ymin), this.ymax);
+    this.line([[this.X(this.xmin), this.Y(y0)], [this.X(this.xmax), this.Y(y0)]], axC, 1.4);
+    this.line([[this.X(Math.max(this.xmin, 0)), this.Y(this.ymin)],
+               [this.X(Math.max(this.xmin, 0)), this.Y(this.ymax)]], axC, 1.4);
+    for (i = 0; i < xt.length; i++) {
+      if (xt[i][1] === "") continue;
+      this.text(xt[i][1], this.X(xt[i][0]), this.Y(y0) + 6, txC, "center", "top", 11);
+    }
+    for (i = 0; i < yt.length; i++) {
+      if (yt[i][1] === "") continue;
+      this.text(yt[i][1], this.pad.l - 7, this.Y(yt[i][0]), txC, "right", "middle", 11);
+    }
+    c.restore();
+  };
+
+  function piTicks(from, to, stepDen) {
+    var out = [], k, v, s;
+    for (k = Math.ceil(from / (Math.PI / stepDen)); k * Math.PI / stepDen <= to + 1e-9; k++) {
+      v = k * Math.PI / stepDen;
+      s = piLabel(k, stepDen);
+      out.push([v, s]);
+    }
+    return out;
+  }
+  function piLabel(k, den) {
+    if (k === 0) return "0";
+    var g = gcd(Math.abs(k), den), n = k / g, d = den / g;
+    var sign = n < 0 ? "−" : "";
+    n = Math.abs(n);
+    var num = (n === 1 ? "π" : n + "π");
+    return d === 1 ? sign + num : sign + num + "/" + d;
+  }
+  function gcd(a, b) { while (b) { var t = a % b; a = b; b = t; } return a || 1; }
+
+  /* ================================================== 1 RIESENRAD ======= */
+  var W1 = { t: 0, play: false, trace: [], R: 30, hub: 35, T: 8 };
+  var p1a = new Plot("c1a", 300), p1b = new Plot("c1b", 300);
+
+  function h1t(t) { return W1.R * Math.sin(TAU / W1.T * (t - W1.T / 4)) + W1.hub; }
+
+  function draw1() {
+    var showLine = document.getElementById("k1line").checked;
+    var showCurve = document.getElementById("k1curve").checked;
+    var showNabe = document.getElementById("k1nabe").checked;
+    var C = css("--curve"), M = css("--mark"), A = css("--accent"),
+        S = css("--curve-soft"), I2 = css("--ink-2"), I3 = css("--ink-3");
+
+    /* --- Rad --- */
+    p1a.fit();
+    p1a.pad = { l: 8, r: 8, t: 10, b: 10 };
+    p1a.rangeAspect(0, -6, 78);
+    var c = p1a.ctx, i, ang, gx, gy;
+    p1a.clear();
+    /* Boden */
+    p1a.seg(-45, 0, 45, 0, I2, 1.6);
+    /* Mast */
+    p1a.seg(0, 0, 0, W1.hub, I3, 3);
+    p1a.seg(-10, 0.4, 0, W1.hub, I3, 2);
+    p1a.seg(10, 0.4, 0, W1.hub, I3, 2);
+    /* Rad */
+    var rim = [];
+    for (i = 0; i <= 90; i++) {
+      ang = TAU * i / 90;
+      rim.push([p1a.X(W1.R * Math.cos(ang)), p1a.Y(W1.hub + W1.R * Math.sin(ang))]);
+    }
+    p1a.line(rim, C, 2.2);
+    /* Speichen + Gondeln */
+    var phase = TAU / W1.T * (W1.t - W1.T / 4);
+    for (i = 0; i < 12; i++) {
+      ang = phase + TAU * i / 12;
+      gx = W1.R * Math.cos(ang); gy = W1.hub + W1.R * Math.sin(ang);
+      p1a.seg(0, W1.hub, gx, gy, S, 1);
+      p1a.dot(gx, gy, A, 3.4);
+    }
+    /* eigene Gondel */
+    gx = W1.R * Math.cos(phase); gy = W1.hub + W1.R * Math.sin(phase);
+    p1a.dot(gx, gy, M, 7);
+    if (showNabe) {
+      p1a.seg(0, W1.hub, W1.R, W1.hub, I3, 1, [4, 4]);
+      p1a.text("r = 30 m", p1a.X(W1.R / 2), p1a.Y(W1.hub) - 14, I3, "center", "top", 10);
+      p1a.seg(-38, 0, -38, W1.hub, I3, 1.2);
+      p1a.text("35 m", p1a.X(-38) + 4, p1a.Y(W1.hub / 2), I3, "left", "middle", 10);
+    }
+    if (showLine) {
+      p1a.seg(gx, gy, 45, gy, M, 1, [3, 3]);
+    }
+    p1a.text(nf(gy, 1) + " m", p1a.X(gx), p1a.Y(gy) - 20, M, "center", "top", 11);
+
+    /* --- Diagramm --- */
+    p1b.fit();
+    p1b.pad = { l: 40, r: 16, t: 16, b: 30 };
+    p1b.range(0, 16, 0, 78);
+    p1b.clear();
+    var xt = [], yt = [];
+    for (i = 0; i <= 16; i += 2) xt.push([i, String(i)]);
+    for (i = 0; i <= 70; i += 10) yt.push([i, String(i)]);
+    p1b.axes(xt, yt, { fine: [1,3,5,7,9,11,13,15] });
+    if (showCurve) p1b.fn(h1t, S, 2);
+    if (W1.trace.length > 1) {
+      var pts = W1.trace.map(function (q) { return [p1b.X(q[0]), p1b.Y(q[1])]; });
+      p1b.line(pts, C, 2.4);
+    }
+    if (showLine) p1b.seg(0, gy, W1.t, gy, M, 1, [3, 3]);
+    p1b.seg(W1.t, 0, W1.t, gy, M, 1, [2, 3]);
+    p1b.dot(W1.t, gy, M, 5.5);
+    p1b.text("t in min", p1b.X(16), p1b.h - 12, I3, "right", "top", 10);
+    p1b.text("h in m", p1b.pad.l + 2, 2, I3, "left", "top", 10);
+  }
+
+  function set1(t) {
+    W1.t = t;
+    document.getElementById("s1t").value = t;
+    document.getElementById("v1t").textContent = nf(t, 2) + " min";
+    document.getElementById("r1h").textContent = nf(h1t(t), 1) + " m";
+    var deg = (360 / W1.T * t) % 360;
+    document.getElementById("r1a").textContent = Math.round(deg) + "°";
+    if (document.getElementById("k1trace").checked) {
+      var last = W1.trace.length ? W1.trace[W1.trace.length - 1][0] : null;
+      if (last !== null && t < last) W1.trace = [];
+      else if (last !== null && t - last > 0.12) {
+        /* Sprung im Regler: Zwischenpunkte ergaenzen, damit keine Gerade entsteht */
+        for (var q = last + 0.04; q < t; q += 0.04) W1.trace.push([q, h1t(q)]);
+      }
+      W1.trace.push([t, h1t(t)]);
+      if (W1.trace.length > 3000) W1.trace.shift();
+    }
+    draw1();
+  }
+
+  /* ================================================== 2 SINUSUHR ======== */
+  var W2 = { a: 0, play: false, trace: [] };
+  var p2a = new Plot("c2a", 290), p2b = new Plot("c2b", 290);
+
+  function mode2() { return document.querySelector('input[name="m2"]:checked').value; }
+  function fun2() { return document.querySelector('input[name="f2"]:checked').value; }
+
+  function draw2() {
+    var C = css("--curve"), M = css("--mark"), A = css("--accent"),
+        S = css("--curve-soft"), I2 = css("--ink-2"), I3 = css("--ink-3"),
+        G = css("--rest");
+    var isSin = fun2() === "sin";
+    var rad = W2.a * Math.PI / 180;
+    var px = Math.cos(rad), py = Math.sin(rad);
+    var val = isSin ? py : px;
+    var showSeg = document.getElementById("k2seg").checked;
+
+    /* Kreis */
+    p2a.fit();
+    p2a.pad = { l: 10, r: 10, t: 12, b: 16 };
+    p2a.rangeAspect(0, -1.45, 1.45);
+    p2a.clear();
+    p2a.seg(-1.4, 0, 1.4, 0, I2, 1.2);
+    p2a.seg(0, -1.4, 0, 1.4, I2, 1.2);
+    p2a.fn(function () { return 0; }, "rgba(0,0,0,0)", 0);
+    var rimPts = [], i, t;
+    for (i = 0; i <= 120; i++) {
+      t = TAU * i / 120;
+      rimPts.push([p2a.X(Math.cos(t)), p2a.Y(Math.sin(t))]);
+    }
+    p2a.line(rimPts, C, 2);
+    /* Winkelbogen */
+    var arc = [], steps = Math.max(2, Math.round(Math.abs(W2.a) / 3));
+    for (i = 0; i <= steps; i++) {
+      t = rad * i / steps;
+      arc.push([p2a.X(0.32 * Math.cos(t)), p2a.Y(0.32 * Math.sin(t))]);
+    }
+    p2a.line(arc, A, 2);
+    p2a.seg(0, 0, px, py, I2, 1.4);
+    if (showSeg) {
+      if (isSin) p2a.seg(px, 0, px, py, M, 3);
+      else p2a.seg(0, py, px, py, M, 3);
+    }
+    p2a.dot(px, py, M, 6);
+    p2a.text("P", p2a.X(px) + 9, p2a.Y(py) - 16, css("--ink"), "left", "top", 12, false);
+    p2a.text("1", p2a.X(1) - 2, p2a.Y(0) + 6, I3, "right", "top", 10);
+    p2a.text("−1", p2a.X(-1), p2a.Y(0) + 6, I3, "center", "top", 10);
+    p2a.text("1", p2a.X(0) - 7, p2a.Y(1), I3, "right", "middle", 10);
+    p2a.text("−1", p2a.X(0) - 7, p2a.Y(-1), I3, "right", "middle", 10);
+
+    /* Kurve */
+    p2b.fit();
+    p2b.pad = { l: 40, r: 18, t: 16, b: 30 };
+    var deg = mode2() === "deg";
+    p2b.range(-370, 730, -1.35, 1.35);
+    p2b.clear();
+    var xt = [], k, lab;
+    if (deg) {
+      for (k = -360; k <= 720; k += 90) xt.push([k, k % 180 === 0 ? k + "°" : ""]);
+    } else {
+      for (k = -2; k <= 4; k++) {
+        lab = piLabel(k, 1);
+        xt.push([k * 180, lab]);
+      }
+      for (k = -3; k <= 7; k += 2) xt.push([k * 90, ""]);
+    }
+    p2b.axes(xt, [[-1, "−1"], [1, "1"]]);
+    var f2 = isSin
+      ? function (x) { return Math.sin(x * Math.PI / 180); }
+      : function (x) { return Math.cos(x * Math.PI / 180); };
+    if (document.getElementById("k2curve").checked) p2b.fn(f2, S, 2);
+    if (W2.trace.length > 1) {
+      var pts = W2.trace.map(function (q) { return [p2b.X(q[0]), p2b.Y(q[1])]; });
+      p2b.line(pts, C, 2.4);
+    }
+    if (showSeg) p2b.seg(W2.a, 0, W2.a, val, M, 2);
+    p2b.dot(W2.a, val, M, 5.5);
+    p2b.text(deg ? "Winkel in Grad" : "Winkel im Bogenmaß",
+             p2b.X(730), p2b.h - 12, I3, "right", "top", 10);
+
+    document.getElementById("l2b").textContent =
+      (isSin ? "y-Koordinate" : "x-Koordinate") + " über dem Winkel";
+    document.getElementById("r2fk").textContent = isSin ? "sin" : "cos";
+    document.getElementById("r2f").textContent = nf(val, 3);
+  }
+
+  function set2(a) {
+    W2.a = a;
+    document.getElementById("s2a").value = a;
+    document.getElementById("v2a").textContent = a + "°";
+    document.getElementById("r2d").textContent = a + "°";
+    document.getElementById("r2r").textContent = nf(a * Math.PI / 180, 3);
+    if (document.getElementById("k2trace").checked) {
+      var isSin = fun2() === "sin";
+      var g = function (x) {
+        return isSin ? Math.sin(x * Math.PI / 180) : Math.cos(x * Math.PI / 180);
+      };
+      var last2 = W2.trace.length ? W2.trace[W2.trace.length - 1][0] : null;
+      if (last2 !== null && a < last2) W2.trace = [];
+      else if (last2 !== null && a - last2 > 4) {
+        for (var q2 = last2 + 2; q2 < a; q2 += 2) W2.trace.push([q2, g(q2)]);
+      }
+      W2.trace.push([a, g(a)]);
+      if (W2.trace.length > 4000) W2.trace.shift();
+    }
+    draw2();
+  }
+
+  /* ============================================ 3 PARAMETERSPIEL ======== */
+  var p3 = new Plot("c3", 360);
+  var B3 = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 8, 10, 12];
+
+  function vals3() {
+    return {
+      a: +document.getElementById("s3a").value / 10,
+      b: B3[+document.getElementById("s3b").value - 1],
+      x0: +document.getElementById("s3x").value * Math.PI / 4,
+      x0k: +document.getElementById("s3x").value,
+      d: +document.getElementById("s3d").value / 2
+    };
+  }
+
+  function draw3() {
+    var v = vals3();
+    var C = css("--curve"), S = css("--curve-soft"), M = css("--mark"),
+        A = css("--accent"), G = css("--rest"), I3 = css("--ink-3");
+    p3.fit();
+    p3.pad = { l: 44, r: 18, t: 18, b: 32 };
+    p3.range(-Math.PI, 4 * Math.PI, -5.2, 5.2);
+    p3.clear();
+    var xt = piTicks(-Math.PI, 4 * Math.PI, 1);
+    var fineX = piTicks(-Math.PI, 4 * Math.PI, 2).map(function (q) { return q[0]; });
+    var yt = [], i;
+    for (i = -5; i <= 5; i++) if (i !== 0) yt.push([i, String(i).replace("-", "−")]);
+    p3.axes(xt, yt, { fine: fineX });
+
+    if (document.getElementById("k3base").checked) {
+      p3.fn(Math.sin, S, 1.8, [5, 5]);
+    }
+    var f = function (x) { return v.a * Math.sin(v.b * (x - v.x0)) + v.d; };
+    var per = TAU / v.b;
+
+    if (document.getElementById("k3rest").checked) {
+      p3.seg(-Math.PI, v.d, 4 * Math.PI, v.d, G, 1.8, [7, 5]);
+      p3.text("Ruhelage y = " + nf(v.d, 1), p3.X(-Math.PI) + 6, p3.Y(v.d) - 17, G, "left", "top", 11);
+    }
+    if (document.getElementById("k3amp").checked && Math.abs(v.a) > 0.001) {
+      var xh = v.x0 + (v.a > 0 ? per / 4 : 3 * per / 4);
+      p3.seg(xh, v.d, xh, v.d + Math.abs(v.a), A, 2);
+      p3.seg(xh - 0.08, v.d + Math.abs(v.a), xh + 0.08, v.d + Math.abs(v.a), A, 2);
+      p3.seg(xh - 0.08, v.d, xh + 0.08, v.d, A, 2);
+      p3.text("|a| = " + nf(Math.abs(v.a), 1), p3.X(xh) + 6,
+              p3.Y(v.d + Math.abs(v.a) / 2), A, "left", "middle", 11);
+    }
+    if (document.getElementById("k3per").checked) {
+      var yTop = 4.7;
+      p3.seg(v.x0, yTop, v.x0 + per, yTop, M, 2);
+      p3.seg(v.x0, yTop - 0.18, v.x0, yTop + 0.18, M, 2);
+      p3.seg(v.x0 + per, yTop - 0.18, v.x0 + per, yTop + 0.18, M, 2);
+      p3.text("p = " + perLabel(v.b), p3.X(v.x0 + per / 2), p3.Y(yTop) - 18, M, "center", "top", 11);
+    }
+    p3.fn(f, C, 2.6);
+    if (document.getElementById("k3start").checked) {
+      p3.dot(v.x0, v.d, M, 6);
+      p3.text("x₀ = " + piLabel(v.x0k, 4), p3.X(v.x0), p3.Y(v.d) + 11, M, "center", "top", 11);
+    }
+    p3.text("x", p3.X(4 * Math.PI) + 2, p3.Y(0) - 16, I3, "left", "top", 11);
+  }
+
+  function perLabel(b) {
+    var k = 2 / b;
+    if (Math.abs(k - Math.round(k)) < 1e-9) {
+      return Math.round(k) === 1 ? "π" : Math.round(k) + "π";
+    }
+    var den = 1, num = k;
+    for (den = 2; den <= 12; den++) {
+      if (Math.abs(k * den - Math.round(k * den)) < 1e-9) { num = Math.round(k * den); break; }
+    }
+    if (den <= 12) return (num === 1 ? "π" : num + "π") + "/" + den;
+    return nf(TAU / b, 2);
+  }
+
+  function upd3() {
+    var v = vals3();
+    document.getElementById("v3a").textContent = nf(v.a, 1);
+    document.getElementById("v3b").textContent = (v.b % 1 === 0) ? String(v.b) : nf(v.b, 2);
+    document.getElementById("v3x").textContent = piLabel(v.x0k, 4);
+    document.getElementById("v3d").textContent = nf(v.d, 1);
+    document.getElementById("r3a").textContent = nf(Math.abs(v.a), 1);
+    document.getElementById("r3p").textContent = perLabel(v.b);
+    document.getElementById("r3d").textContent = "y = " + nf(v.d, 1);
+    var lo = v.d - Math.abs(v.a), hi = v.d + Math.abs(v.a);
+    document.getElementById("r3w").textContent =
+      "[" + nf(lo, 1).replace("-", "−") + "; " + nf(hi, 1).replace("-", "−") + "]";
+    var sx = v.x0k === 0 ? "x" : "x − " + piLabel(v.x0k, 4);
+    if (v.x0k < 0) sx = "x + " + piLabel(-v.x0k, 4);
+    var sd = v.d === 0 ? "" : (v.d > 0 ? " + " + nf(v.d, 1) : " − " + nf(-v.d, 1));
+    document.getElementById("t3term").textContent =
+      "f(x) = " + nf(v.a, 1) + " · sin( " +
+      ((v.b % 1 === 0) ? v.b : nf(v.b, 2)) + " · ( " + sx + " ) )" + sd;
+    draw3();
+  }
+
+  function lock3() {
+    var which = document.querySelector('input[name="lock"]:checked').value;
+    [["a", "s3a", "ctl-a"], ["b", "s3b", "ctl-b"], ["x0", "s3x", "ctl-x0"], ["d", "s3d", "ctl-d"]]
+      .forEach(function (q) {
+        var off = which !== "all" && which !== q[0];
+        document.getElementById(q[1]).disabled = off;
+        document.getElementById(q[2]).classList.toggle("locked", off);
+      });
+  }
+
+  function reset3() {
+    document.getElementById("s3a").value = 10;
+    document.getElementById("s3b").value = 4;
+    document.getElementById("s3x").value = 0;
+    document.getElementById("s3d").value = 0;
+    upd3();
+  }
+
+  /* ================================================ 4 MESSWERTE ========= */
+  var DATA = {
+    tag: {
+      pts: [[1,8.6],[2,10.0],[3,11.7],[4,13.7],[5,15.3],[6,16.3],
+            [7,15.9],[8,14.4],[9,12.5],[10,10.6],[11,9.0],[12,8.2]],
+      xmax: 13, ymin: 6, ymax: 18, xstep: 1, ystep: 2,
+      xlab: "Monat n", ylab: "Stunden",
+      best: { a: 4.05, b: 0.5236, x0: 3, d: 12.25 },
+      hint: "Tageslichtdauer in Luxemburg, Monatsmitte, in Stunden."
+    },
+    tide: {
+      pts: [[0,2.9],[2,4.1],[3,5.3],[4,6.2],[6,6.5],[8,5.3],[9,4.1],
+            [10,2.9],[12,1.7],[14,2.9],[15,4.1],[18,6.5],[21,2.9],[24,1.7]],
+      xmax: 24, ymin: 0, ymax: 8, xstep: 3, ystep: 1,
+      xlab: "Stunden nach Mitternacht", ylab: "Wasserstand in m",
+      best: { a: 2.4, b: 0.5236, x0: 3, d: 4.1 },
+      hint: "Wasserstand in einem Hafen, gemessen an einem Tag."
+    },
+    temp: {
+      pts: [[1,4.5],[2,4.0],[3,5.5],[4,8.5],[5,13.0],[6,17.5],
+            [7,20.5],[8,22.0],[9,20.0],[10,15.5],[11,10.0],[12,6.0]],
+      xmax: 13, ymin: 0, ymax: 25, xstep: 1, ystep: 5,
+      xlab: "Monat n", ylab: "Temperatur in °C",
+      best: { a: 9, b: 0.5236, x0: 5, d: 13 },
+      hint: "Wassertemperatur eines Sees, Monatsmittel."
+    }
+  };
+  var p4 = new Plot("c4", 360);
+
+  function ds4() { return DATA[document.querySelector('input[name="ds"]:checked').value]; }
+  function vals4() {
+    return {
+      a: +document.getElementById("s4a").value / 10,
+      b: +document.getElementById("s4b").value / 10 * TAU / 24,
+      bRaw: +document.getElementById("s4b").value,
+      x0: +document.getElementById("s4x").value / 10,
+      d: +document.getElementById("s4d").value / 10
+    };
+  }
+
+  function draw4() {
+    var D = ds4(), v = vals4(), i;
+    var C = css("--curve"), M = css("--mark"), I3 = css("--ink-3");
+    p4.fit();
+    p4.pad = { l: 46, r: 18, t: 18, b: 34 };
+    p4.range(0, D.xmax, D.ymin, D.ymax);
+    p4.clear();
+    var xt = [], yt = [];
+    for (i = 0; i <= D.xmax; i += D.xstep) xt.push([i, String(i)]);
+    for (i = D.ymin; i <= D.ymax; i += D.ystep) yt.push([i, String(i)]);
+    p4.axes(xt, yt);
+    var f = function (x) { return v.a * Math.sin(v.b * (x - v.x0)) + v.d; };
+    p4.fn(f, C, 2.6);
+    for (i = 0; i < D.pts.length; i++) p4.dot(D.pts[i][0], D.pts[i][1], M, 5);
+
+    var e = 0;
+    for (i = 0; i < D.pts.length; i++) e += Math.abs(f(D.pts[i][0]) - D.pts[i][1]);
+    e /= D.pts.length;
+    document.getElementById("r4e").textContent = nf(e, 2);
+    var ys = D.pts.map(function (q) { return q[1]; });
+    document.getElementById("r4max").textContent = nf(Math.max.apply(null, ys), 1);
+    document.getElementById("r4min").textContent = nf(Math.min.apply(null, ys), 1);
+    document.getElementById("h4").textContent = D.hint;
+    p4.text(D.xlab, p4.X(D.xmax), p4.h - 13, I3, "right", "top", 10);
+    p4.text(D.ylab, p4.pad.l + 2, 2, I3, "left", "top", 10);
+
+    document.getElementById("v4a").textContent = nf(v.a, 1);
+    document.getElementById("v4b").textContent = nf(v.b, 3);
+    document.getElementById("v4x").textContent = nf(v.x0, 1);
+    document.getElementById("v4d").textContent = nf(v.d, 1);
+    document.getElementById("r4p").textContent = v.b > 0 ? nf(TAU / v.b, 2) : "—";
+    document.getElementById("t4term").textContent =
+      "f(x) = " + nf(v.a, 1) + " · sin( " + nf(v.b, 3) + " · ( x − " + nf(v.x0, 1) + " ) ) + " + nf(v.d, 1);
+  }
+
+  function fitData4() {
+    var D = ds4();
+    document.getElementById("s4a").value = Math.round(D.best.a * 10);
+    document.getElementById("s4b").value = Math.round(D.best.b / (TAU / 24) * 10);
+    document.getElementById("s4x").value = Math.round(D.best.x0 * 10);
+    document.getElementById("s4d").value = Math.round(D.best.d * 10);
+    draw4();
+  }
+  function prep4() {
+    var D = ds4();
+    document.getElementById("s4a").max = Math.round((D.ymax - D.ymin) * 10 / 2) + 20;
+    document.getElementById("s4x").max = Math.round(D.xmax * 10);
+    document.getElementById("s4d").max = Math.round(D.ymax * 10);
+    draw4();
+  }
+
+  /* ==================================================== Verdrahtung ===== */
+  function on(id, ev, fn) { document.getElementById(id).addEventListener(ev, fn); }
+
+  on("s1t", "input", function () { set1(+this.value); });
+  on("b1clear", "click", function () { W1.trace = []; draw1(); });
+  ["k1line", "k1curve", "k1nabe"].forEach(function (id) { on(id, "change", draw1); });
+  on("k1trace", "change", function () { if (!this.checked) W1.trace = []; draw1(); });
+  on("b1play", "click", function () {
+    W1.play = !W1.play;
+    this.textContent = W1.play ? "Pause" : "Start";
+    if (W1.play) tick1();
+  });
+  function tick1() {
+    if (!W1.play) return;
+    var t = W1.t + (reduced ? 0.16 : 0.05);
+    if (t > 16) { t = 0; W1.trace = []; }
+    set1(t);
+    requestAnimationFrame(tick1);
+  }
+
+  on("s2a", "input", function () { set2(+this.value); });
+  on("b2clear", "click", function () { W2.trace = []; draw2(); });
+  ["k2seg", "k2curve"].forEach(function (id) { on(id, "change", draw2); });
+  on("k2trace", "change", function () { if (!this.checked) W2.trace = []; draw2(); });
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="m2"]'), function (r) {
+    r.addEventListener("change", draw2);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="f2"]'), function (r) {
+    r.addEventListener("change", function () { W2.trace = []; draw2(); });
+  });
+  on("b2play", "click", function () {
+    W2.play = !W2.play;
+    this.textContent = W2.play ? "Pause" : "Start";
+    if (W2.play) tick2();
+  });
+  function tick2() {
+    if (!W2.play) return;
+    var a = W2.a + (reduced ? 6 : 2);
+    if (a > 720) { a = -360; W2.trace = []; }
+    set2(a);
+    requestAnimationFrame(tick2);
+  }
+
+  ["s3a", "s3b", "s3x", "s3d"].forEach(function (id) { on(id, "input", upd3); });
+  ["k3base", "k3rest", "k3amp", "k3per", "k3start"].forEach(function (id) { on(id, "change", draw3); });
+  on("b3reset", "click", reset3);
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="lock"]'), function (r) {
+    r.addEventListener("change", lock3);
+  });
+
+  ["s4a", "s4b", "s4x", "s4d"].forEach(function (id) { on(id, "input", draw4); });
+  on("b4show", "click", fitData4);
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="ds"]'), function (r) {
+    r.addEventListener("change", prep4);
+  });
+
+  /* Tabs */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll(".tab"));
+  tabs.forEach(function (tab, i) {
+    tab.addEventListener("click", function () {
+      tabs.forEach(function (t2) {
+        t2.setAttribute("aria-selected", String(t2 === tab));
+        document.getElementById(t2.getAttribute("aria-controls")).classList.toggle("on", t2 === tab);
+      });
+      try { localStorage.setItem("sw-tab", String(i)); } catch (e) {}
+      redraw();
+    });
+    tab.addEventListener("keydown", function (e) {
+      var j = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : -1;
+      if (j >= 0 && j < tabs.length) { tabs[j].focus(); tabs[j].click(); }
+    });
+  });
+
+  /* Theme */
+  on("themeBtn", "click", function () {
+    var root = document.documentElement;
+    var dark = root.getAttribute("data-theme") === "dark";
+    if (!root.getAttribute("data-theme")) {
+      dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    }
+    root.setAttribute("data-theme", dark ? "light" : "dark");
+    try { localStorage.setItem("sw-theme", dark ? "light" : "dark"); } catch (e) {}
+    redraw();
+  });
+
+  function redraw() { draw1(); draw2(); draw3(); draw4(); }
+
+  window.addEventListener("resize", function () {
+    clearTimeout(window.__swT);
+    window.__swT = setTimeout(redraw, 90);
+  });
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", redraw);
+
+  /* Start */
+  try {
+    var th = localStorage.getItem("sw-theme");
+    if (th) document.documentElement.setAttribute("data-theme", th);
+    var ti = localStorage.getItem("sw-tab");
+    if (ti !== null && tabs[+ti]) tabs[+ti].click();
+  } catch (e) {}
+
+  lock3();
+  set1(0);
+  set2(0);
+  upd3();
+  prep4();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(redraw);
+})();
+</script>
